@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WRONG.exe - لوحة الأدمن</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--org:#ff6b00;--gold:#ffb703;--brick:#b8332a;--bg:#0c0604;--card:rgba(36,16,10,.9);--line:rgba(255,107,0,.35)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+body{background:radial-gradient(ellipse at 50% 0,#2a1008,#0c0604 60%);color:#fff;min-height:100vh;padding:16px}
+.hidden{display:none!important}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-family:'Orbitron',sans-serif;font-size:1.3rem}h1 span{color:var(--gold)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+button,.btn{font-family:inherit;font-weight:700;cursor:pointer;border-radius:10px;border:2px solid var(--org);background:rgba(255,107,0,.12);color:#fff;padding:8px 16px;font-size:.95rem}
+button:hover{background:rgba(255,107,0,.3)}button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:linear-gradient(90deg,var(--org),var(--brick));border-color:var(--gold)}
+.danger{border-color:#ff4d4d;background:rgba(255,77,77,.12);color:#ffb3b3}.danger:hover{background:rgba(255,77,77,.35)}
+input,textarea,select{font-family:inherit;font-size:1rem;color:#fff;background:rgba(10,4,2,.85);border:2px solid var(--line);border-radius:10px;padding:8px 12px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+textarea{resize:vertical;min-height:62px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.login{max-width:380px;margin:12vh auto}.login h1{margin-bottom:14px;text-align:center}.login input{margin-bottom:10px}
+.err{color:#ff7b7b;font-weight:700;margin-bottom:8px;min-height:1.4em}
+.warn{background:rgba(255,183,3,.15);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:700}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button.on{background:var(--org);border-color:var(--gold)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{flex:1;min-width:110px;text-align:center}.stat b{display:block;font-family:'Orbitron';font-size:1.5rem;color:var(--gold)}
+.tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.tools>*{flex:1;min-width:140px}.tools button{flex:0 0 auto}
+.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{padding:10px 8px;text-align:right;border-bottom:1px solid rgba(255,107,0,.2)}
+.tbl th{color:var(--gold);font-size:.85rem}
+.tblwrap{overflow-x:auto}
+.badge{padding:2px 10px;border-radius:20px;font-size:.8rem;font-weight:700;border:1px solid}
+.b-fin{color:#7dffb2;border-color:#3fbf7a}.b-play{color:var(--gold);border-color:var(--gold)}
+.q{position:relative}.q.bad{border-color:#ff4d4d;box-shadow:0 0 16px rgba(255,77,77,.5)}.q.new{border-color:var(--gold)}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--gold);font-weight:900}
+.row2{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:2px solid transparent}
+.opt.wrong{border-color:#ff4d4d;background:rgba(255,77,77,.1)}
+.opt label{font-size:.75rem;white-space:nowrap;color:#ffb3b3;display:flex;align-items:center;gap:4px;cursor:pointer}
+.opt input[type=radio]{width:auto;accent-color:#ff4d4d}
+.savebar{position:sticky;bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(12,6,4,.96);border:2px solid var(--gold);border-radius:14px;padding:10px 14px;margin-top:12px;z-index:5}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a0d08;border:2px solid var(--gold);padding:10px 22px;border-radius:12px;font-weight:700;z-index:99}
+@media(max-width:640px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- تسجيل الدخول -->
+<div id="login" class="card login hidden">
+    <h1>WRONG<span>.exe</span> · الأدمن</h1>
+    <div id="login-err" class="err"></div>
+    <input type="password" id="pw" placeholder="كلمة المرور" autocomplete="current-password">
+    <button id="btn-login" class="primary" style="width:100%">دخول</button>
+</div>
+
+<!-- اللوحة -->
+<div id="app" class="hidden">
+    <div class="top">
+        <h1>WRONG<span>.exe</span> · لوحة الأدمن</h1>
+        <div><a class="btn" href="index.html" style="text-decoration:none;color:#fff">اللعبة</a> <button id="btn-logout">خروج</button></div>
+    </div>
+    <div id="pw-warn" class="warn hidden">⚠️ كلمة المرور الحالية هي الافتراضية. غيّرها من ملف <b>config.php</b> قبل الفعالية.</div>
+    <div class="tabs">
+        <button id="tab-players" class="on">اللاعبون والمتصدرون</button>
+        <button id="tab-questions">الأسئلة والإجابات</button>
+    </div>
+
+    <!-- اللاعبون -->
+    <section id="sec-players">
+        <div class="stats">
+            <div class="card stat"><b id="st-all">0</b>إجمالي اللاعبين</div>
+            <div class="card stat"><b id="st-fin">0</b>أنهوا اللعبة</div>
+            <div class="card stat"><b id="st-play">0</b>لم يُكملوا</div>
+        </div>
+        <div class="tools"><input id="p-search" placeholder="🔍 ابحث عن اسم لاعب..."><button id="p-refresh">تحديث</button></div>
+        <div class="card tblwrap">
+            <table class="tbl"><thead><tr><th>#</th><th>الاسم</th><th>النقاط</th><th>الإصابات</th><th>الحالة</th><th>الوقت</th><th></th></tr></thead>
+            <tbody id="p-body"></tbody></table>
+            <div id="p-empty" class="hidden" style="text-align:center;padding:20px;opacity:.7">لا يوجد لاعبون بعد</div>
+        </div>
+        <p style="opacity:.7;font-size:.85rem">💡 حذف اللاعب يزيله من قائمة الأفضل ويعيد له حق اللعب مرة أخرى بنفس الاسم.</p>
+    </section>
+
+    <!-- الأسئلة -->
+    <section id="sec-questions" class="hidden">
+        <div id="q-warn" class="warn hidden"></div>
+        <div class="tools">
+            <input id="q-search" placeholder="🔍 ابحث في الأسئلة والإجابات...">
+            <select id="q-cat"><option value="">كل الأقسام</option></select>
+            <button id="q-add" class="primary">＋ سؤال جديد</button>
+        </div>
+        <div id="q-list"></div>
+        <div class="savebar">
+            <span id="q-status">لا توجد تغييرات</span>
+            <button id="q-save" class="primary" disabled>💾 حفظ التغييرات</button>
+        </div>
+    </section>
+</div>
+</div>
+<datalist id="cats"></datalist>
+<script>
+const $ = s => document.querySelector(s);
+let csrf = '', Q = [], dirty = false, uid = 0;
+
+function el(tag, props = {}, ...kids) {
+    const e = document.createElement(tag);
+    Object.entries(props).forEach(([k, v]) => { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); });
+    kids.forEach(c => e.append(c)); return e;
+}
+function toast(msg) { const t = el('div', { class: 'toast' }, msg); document.body.append(t); setTimeout(() => t.remove(), 2400); }
+async function api(action, body) {
+    const opt = { method: body !== undefined ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, credentials: 'same-origin' };
+    if (body !== undefined) opt.body = JSON.stringify(body);
+    const res = await fetch('api.php?action=' + action, opt);
+    const data = await res.json().catch(() => ({ error: 'no_server' }));
+    if (!res.ok || data.error) { const e = new Error(data.error || 'error'); e.code = data.error; e.status = res.status; throw e; }
+    return data;
+}
+function showLogin(msg) { $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); $('#login-err').textContent = msg || ''; $('#pw').focus(); }
+function onApiError(e) {
+    if (e.status === 401 || e.status === 403) return showLogin('انتهت الجلسة، سجّل الدخول من جديد');
+    toast(e.code === 'no_server' ? 'تعذّر الاتصال بالخادم (تأكد من تشغيل PHP)' : 'حدث خطأ: ' + e.message);
+}
+
+// ---------- الدخول ----------
+async function boot() {
+    try {
+        const me = await api('me');
+        if (me.admin) { csrf = me.csrf; enter(me.default_password); } else showLogin();
+    } catch (e) { showLogin(e.code === 'no_server' ? 'تعذّر الاتصال بالخادم. شغّل الموقع عبر PHP.' : ''); }
+}
+async function login() {
+    try { const r = await api('login', { password: $('#pw').value }); csrf = r.csrf; $('#pw').value = ''; enter(r.default_password); }
+    catch (e) { $('#login-err').textContent = e.code === 'wrong_password' ? 'كلمة المرور غير صحيحة' : 'تعذّر الاتصال بالخادم'; }
+}
+function enter(defPw) {
+    $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+    $('#pw-warn').classList.toggle('hidden', !defPw);
+    loadPlayers(); loadQuestions();
+}
+$('#btn-login').onclick = login;
+$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('#btn-logout').onclick = async () => { if (dirty && !confirm('عندك تعديلات غير محفوظة. تخرج؟')) return; dirty = false; await api('logout', {}).catch(() => {}); csrf = ''; showLogin(); };
+
+// ---------- التبويبات ----------
+function tab(name) {
+    $('#sec-players').classList.toggle('hidden', name !== 'players'); $('#sec-questions').classList.toggle('hidden', name !== 'questions');
+    $('#tab-players').classList.toggle('on', name === 'players'); $('#tab-questions').classList.toggle('on', name === 'questions');
+}
+$('#tab-players').onclick = () => tab('players'); $('#tab-questions').onclick = () => tab('questions');
+
+// ---------- اللاعبون ----------
+let players = [];
+async function loadPlayers() { try { players = (await api('scores')).scores; renderPlayers(); } catch (e) { onApiError(e); } }
+function renderPlayers() {
+    const term = $('#p-search').value.trim().toLowerCase();
+    const fin = players.filter(p => p.status === 'finished');
+    $('#st-all').textContent = players.length; $('#st-fin').textContent = fin.length; $('#st-play').textContent = players.length - fin.length;
+    const body = $('#p-body'); body.innerHTML = '';
+    const rows = players.filter(p => p.name.toLowerCase().includes(term));
+    $('#p-empty').classList.toggle('hidden', rows.length > 0);
+    rows.forEach(p => {
+        const rank = p.status === 'finished' ? '#' + (fin.indexOf(p) + 1) : '—';
+        const del = el('button', { class: 'danger', onclick: () => delPlayer(p) }, '🗑 حذف');
+        body.append(el('tr', {}, el('td', {}, rank), el('td', {}, p.name), el('td', {}, String(p.score)), el('td', {}, p.hits + ' / 10'),
+            el('td', {}, el('span', { class: 'badge ' + (p.status === 'finished' ? 'b-fin' : 'b-play') }, p.status === 'finished' ? 'أنهى' : 'لم يُكمل')),
+            el('td', {}, p.date || ''), el('td', {}, del)));
+    });
+}
+async function delPlayer(p) {
+    if (!confirm('حذف "' + p.name + '" من القائمة؟\nسيستطيع اللعب مرة أخرى بنفس الاسم.')) return;
+    try { await api('delete_score', { id: p.id }); players = players.filter(x => x.id !== p.id); renderPlayers(); toast('تم حذف ' + p.name); } catch (e) { onApiError(e); }
+}
+$('#p-search').addEventListener('input', renderPlayers); $('#p-refresh').onclick = loadPlayers;
+
+// ---------- الأسئلة ----------
+async function loadQuestions() {
+    try { Q = (await api('questions')).questions.map(q => ({ ...q, _k: ++uid })); } catch (e) { return onApiError(e); }
+    dirty = false; renderQuestions();
+}
+function setDirty(v = true) {
+    dirty = v; $('#q-save').disabled = !v;
+    $('#q-status').textContent = v ? '● تعديلات غير محفوظة' : 'لا توجد تغييرات';
+    $('#q-warn').classList.toggle('hidden', Q.length >= 10);
+    $('#q-warn').textContent = 'تنبيه: اللعبة تختار 10 أسئلة عشوائيًا، وعندك ' + Q.length + ' فقط. أضف أسئلة أكثر.';
+}
+function refreshCats() {
+    const cats = [...new Set(Q.map(q => q.category.trim()).filter(Boolean))];
+    $('#cats').replaceChildren(...cats.map(c => el('option', { value: c })));
+    const sel = $('#q-cat'), cur = sel.value;
+    sel.replaceChildren(el('option', { value: '' }, 'كل الأقسام'), ...cats.map(c => { const o = el('option', { value: c }, c); return o; }));
+    sel.value = cats.includes(cur) ? cur : '';
+}
+function card(q, isNew) {
+    const c = el('div', { class: 'card q' + (isNew ? ' new' : '') }); c._q = q;
+    const num = el('span', {}, '');
+    const catI = el('input', { list: 'cats', placeholder: 'القسم (مثال: ليبيا)', value: q.category });
+    catI.oninput = () => { q.category = catI.value; setDirty(); };
+    const qT = el('textarea', { placeholder: 'نص السؤال' }); qT.value = q.q; qT.oninput = () => { q.q = qT.value; setDirty(); };
+    const opts = el('div', { class: 'opts' });
+    q.options.forEach((o, i) => {
+        const inp = el('input', { placeholder: 'الإجابة ' + (i + 1), value: o }); inp.oninput = () => { q.options[i] = inp.value; setDirty(); };
+        const rb = el('input', { type: 'radio', name: 'w' + q._k }); rb.checked = q.wrongIndex === i;
+        const row = el('div', { class: 'opt' + (q.wrongIndex === i ? ' wrong' : '') }, inp, el('label', {}, rb, 'الخاطئة'));
+        rb.onchange = () => { q.wrongIndex = i; opts.querySelectorAll('.opt').forEach((r, j) => r.classList.toggle('wrong', j === i)); setDirty(); };
+        opts.append(row);
+    });
+    const del = el('button', { class: 'danger', onclick: () => { if (!confirm('حذف هذا السؤال؟')) return; Q = Q.filter(x => x !== q); c.remove(); numberCards(); refreshCats(); setDirty(); } }, '🗑 حذف');
+    c.append(el('div', { class: 'qhead' }, num, del), el('div', { class: 'row2' }, catI, qT), opts);
+    c._num = num; return c;
+}
+function numberCards() { [...$('#q-list').children].forEach((c, i) => c._num.textContent = 'سؤال ' + (i + 1)); filterQuestions(); }
+function renderQuestions() { $('#q-list').replaceChildren(...Q.map(q => card(q))); refreshCats(); numberCards(); setDirty(dirty); }
+function filterQuestions() {
+    const t = $('#q-search').value.trim().toLowerCase(), cat = $('#q-cat').value;
+    [...$('#q-list').children].forEach(c => {
+        const q = c._q, hay = (q.q + ' ' + q.options.join(' ') + ' ' + q.category).toLowerCase();
+        c.classList.toggle('hidden', (t && !hay.includes(t)) || (cat && q.category.trim() !== cat));
+    });
+}
+$('#q-search').addEventListener('input', filterQuestions); $('#q-cat').addEventListener('change', filterQuestions);
+$('#q-add').onclick = () => {
+    $('#q-search').value = ''; const cat = $('#q-cat').value;
+    const q = { category: cat, q: '', options: ['', '', '', ''], wrongIndex: 3, _k: ++uid }; Q.unshift(q);
+    const c = card(q, true); $('#q-list').prepend(c); numberCards(); refreshCats(); setDirty();
+    c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.querySelector('textarea').focus();
+};
+function validate() {
+    let first = null;
+    [...$('#q-list').children].forEach(c => {
+        const q = c._q, opts = q.options.map(o => o.trim());
+        const ok = q.category.trim() && q.q.trim() && opts.every(Boolean) && new Set(opts).size === 4;
+        c.classList.toggle('bad', !ok); if (!ok && !first) first = c;
+    });
+    return first;
+}
+$('#q-save').onclick = async () => {
+    const bad = validate();
+    if (bad) { bad.classList.remove('hidden'); bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('أكمل الحقول: القسم والسؤال و4 إجابات مختلفة'); }
+    const payload = Q.map(q => ({ category: q.category.trim(), q: q.q.trim(), options: q.options.map(o => o.trim()), wrongIndex: q.wrongIndex }));
+    try { const r = await api('save_questions', { questions: payload }); setDirty(false); $('#q-list').querySelectorAll('.new').forEach(x => x.classList.remove('new')); toast('تم الحفظ ✔ (' + r.saved + ' سؤال)'); }
+    catch (e) { onApiError(e); }
+};
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+boot();
+</script>
+</body>
+</html>

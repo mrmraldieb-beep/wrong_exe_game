@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>WRONG.exe - SE Zone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- مكتبة Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <!-- حاوية المشهد ثلاثي الأبعاد -->
+    <div id="canvas-container"></div>
+
+    <!-- شعار الراعي SE Zone في الاستوديو -->
+    <div class="sponsor-sign">
+        <span class="sponsor-tag">SPONSORED BY</span>
+        <div class="sponsor-logo">SE <span>Zone</span></div>
+    </div>
+
+    <!-- شاشة البداية -->
+    <div id="start-screen" class="overlay-screen active">
+        <div class="start-layout">
+            <div class="start-content">
+                <div class="logo-3d-wrapper">
+                    <h1 class="game-title" data-text="WRONG.exe">WRONG<span>.exe</span></h1>
+                    <p class="subtitle">اكتشف الإجابة <strong>الخاطئة</strong> قبل انتهاء الوقت!</p>
+                </div>
+
+                <div class="player-input-box">
+                    <input type="text" id="player-name" placeholder="اكتب اسمك هنا (إجباري)..." maxlength="20" required autocomplete="off">
+                    <div id="name-error" class="name-error hidden"></div>
+                </div>
+
+                <div class="menu-buttons">
+                    <button id="btn-start" class="btn-neon-primary">START GAME</button>
+                    <button id="btn-how" class="btn-neon-secondary">HOW TO PLAY</button>
+                </div>
+            </div>
+
+            <!-- الشخصية الرئيسية في شاشة البداية -->
+            <div class="start-character-box">
+                <div class="floating-char char-rig" aria-hidden="true"></div>
+                <div class="brand-tag">SE <span>Zone</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة طريقة اللعب (HOW TO PLAY) -->
+    <div id="how-modal" class="modal hidden">
+        <div class="modal-card">
+            <h2>كيف تلعب WRONG.exe؟</h2>
+            <ul>
+                <li>🎯 <strong>الهدف:</strong> أمامك 4 بوابات ثلاثية الأبعاد، 3 منها تحمل إجابات صحيحة وواحدة فقط <strong>خاطئة</strong>.</li>
+                <li>🚪 <strong>التفاعل:</strong> انقر مباشرة على البوابة ثلاثية الأبعاد التي تحتوي على <strong>الإجابة الخاطئة</strong>.</li>
+                <li>⏱️ <strong>الوقت:</strong> لديك <strong>10 ثوانٍ</strong> فقط لكل سؤال من أصل 10 أسئلة عشوائية.</li>
+                <li>🏆 <strong>النقاط:</strong> كلما أسرعت في كشف الخطأ، زادت نقاطك!</li>
+            </ul>
+            <button id="btn-close-how" class="btn-neon-primary">فهمت، لنبدأ!</button>
+        </div>
+    </div>
+
+    <!-- واجهة اللعب (HUD) -->
+    <div id="game-hud" class="hidden">
+        <!-- الشريط العلوي -->
+        <div class="top-bar">
+            <div class="hud-box score-box">
+                <span>النقاط:</span>
+                <strong id="score-display">0</strong>
+            </div>
+
+            <div class="timer-container">
+                <svg class="timer-ring" viewBox="0 0 90 90">
+                    <circle class="timer-ring-bg" cx="45" cy="45" r="38"></circle>
+                    <circle id="timer-progress" class="timer-ring-fill" cx="45" cy="45" r="38"></circle>
+                </svg>
+                <span id="timer-text">10</span>
+            </div>
+
+            <div class="hud-box level-box">
+                <span>السؤال:</span>
+                <strong id="level-display">1 / 10</strong>
+            </div>
+        </div>
+
+        <!-- شاشة السؤال: تلفاز معلّق فوق البوابات -->
+        <div class="question-screen" id="question-screen">
+            <div class="screen-bezel">
+                <div class="screen-glass">
+                    <div class="screen-topline">
+                        <span class="screen-led"></span>
+                        <div class="category-badge" id="category-badge">قسم هندسة البرمجيات</div>
+                        <span class="screen-id">&lt;/&gt;</span>
+                    </div>
+                    <h2 id="question-text">جاري تحميل السؤال...</h2>
+                    <div class="goal-reminder">⚠️ اختر البوابة ذات الإجابة <span>الخاطئة</span></div>
+                </div>
+            </div>
+            <div class="screen-neck"></div>
+        </div>
+
+        <!-- الشخصية التفاعلية (الحكم ومقدم المسابقة) -->
+        <div id="host-container" class="host-stage">
+            <div id="host-speech" class="host-speech">ركز جيداً! أين الخطأ؟</div>
+            <div id="host-img" class="host-character char-rig" aria-hidden="true"></div>
+        </div>
+    </div>
+
+    <!-- شاشة النتيجة النهائية -->
+    <div id="end-screen" class="overlay-screen hidden">
+        <div class="end-card">
+            <h1 class="end-title">انتهى التحدي!</h1>
+            <div class="final-score-circle">
+                <span id="final-score">0</span>
+                <small>نقطة</small>
+            </div>
+            <p id="performance-msg" class="performance-text">أداء رائع!</p>
+            <div class="stats-row">
+                <div>إجابات خاطئة مكتشفة: <strong id="correct-hits">0</strong> / 10</div>
+            </div>
+
+            <!-- لوحة المتصدرين من PHP -->
+            <div class="leaderboard-box">
+                <h3>أفضل اللاعبين (SE Zone)</h3>
+                <ul id="leaderboard-list">
+                    <li>جاري حفظ النتيجة...</li>
+                </ul>
+            </div>
+
+            <button id="btn-restart" class="btn-neon-primary">لاعب جديد 🔄</button>
+        </div>
+    </div>
+
+    <canvas id="char-canvas"></canvas>
+    <script src="character3d.js"></script>
+    <script src="questions.js"></script>
+    <script src="game.js"></script>
+    <script src="fx.js"></script>
+</body>
+</html>

@@ -1,0 +1,769 @@
+:root {
+    --brick-red: #b8332a;
+    --neon-orange: #ff6b00;
+    --warm-gold: #ffb703;
+    --dark-brown: #1a0d08;
+    --deep-black: #0c0604;
+    --glass-bg: rgba(36, 16, 10, 0.78);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Cairo', sans-serif;
+    user-select: none;
+}
+
+body {
+    background-color: var(--deep-black);
+    color: #fff;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+}
+
+#canvas-container {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+/* شعار الراعي SE Zone */
+.sponsor-sign {
+    position: fixed;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    background: linear-gradient(180deg, rgba(26,13,8,0.9), rgba(184,51,42,0.25));
+    border: 1.5px solid var(--warm-gold);
+    border-radius: 0 0 16px 16px;
+    padding: 4px 24px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(255, 107, 0, 0.45);
+    backdrop-filter: blur(6px);
+}
+
+.sponsor-tag {
+    display: block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--warm-gold);
+}
+
+.sponsor-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 10px var(--neon-orange);
+}
+
+.sponsor-logo span {
+    color: var(--neon-orange);
+}
+
+/* الشاشات المتراكبة */
+.overlay-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: radial-gradient(circle at center, rgba(42, 18, 10, 0.72) 0%, rgba(10, 4, 2, 0.92) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.4s ease;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* شاشة البداية */
+.start-layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 85%;
+    max-width: 1100px;
+    gap: 40px;
+}
+
+.start-content {
+    flex: 1;
+}
+
+.game-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 4.5rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 
+        0 4px 0 var(--brick-red),
+        0 8px 0 #5e1611,
+        0 0 35px var(--neon-orange);
+    letter-spacing: 2px;
+}
+
+.game-title span {
+    color: var(--warm-gold);
+}
+
+.subtitle {
+    font-size: 1.4rem;
+    margin: 15px 0 30px;
+    color: #f5d6c6;
+}
+
+.subtitle strong {
+    color: var(--neon-orange);
+    text-decoration: underline;
+}
+
+.player-input-box input {
+    width: 100%;
+    max-width: 340px;
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 2px solid var(--neon-orange);
+    background: rgba(10, 4, 28, 0.85);
+    color: #fff;
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+    outline: none;
+    box-shadow: 0 0 15px rgba(255, 107, 0, 0.25);
+}
+
+.menu-buttons {
+    display: flex;
+    gap: 18px;
+}
+
+.btn-neon-primary, .btn-neon-secondary {
+    font-family: 'Orbitron', 'Cairo', sans-serif;
+    padding: 15px 32px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.btn-neon-primary {
+    background: linear-gradient(135deg, var(--neon-orange), var(--brick-red));
+    color: #fff;
+    border: 2px solid var(--warm-gold);
+    box-shadow: 0 0 25px rgba(255, 107, 0, 0.6);
+}
+
+.btn-neon-primary:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 0 35px var(--warm-gold);
+}
+
+.btn-neon-secondary {
+    background: rgba(26, 13, 8, 0.8);
+    color: var(--warm-gold);
+    border: 2px solid var(--warm-gold);
+}
+
+.btn-neon-secondary:hover {
+    background: rgba(255, 183, 3, 0.15);
+}
+
+.start-character-box {
+    position: relative;
+    text-align: center;
+}
+
+.floating-char {
+    width: 270px;
+    filter: drop-shadow(0 15px 25px rgba(255, 107, 0, 0.5));
+    animation: floatIdle 3s ease-in-out infinite;
+}
+
+.speech-bubble-start {
+    background: var(--glass-bg);
+    border: 2px solid var(--warm-gold);
+    padding: 12px 20px;
+    border-radius: 20px;
+    margin-top: 10px;
+    font-weight: 700;
+    box-shadow: 0 0 20px rgba(255, 183, 3, 0.3);
+}
+
+/* نافذة HOW TO PLAY */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-card {
+    background: linear-gradient(145deg, #26110a, #120704);
+    border: 2px solid var(--neon-orange);
+    border-radius: 20px;
+    padding: 35px;
+    max-width: 520px;
+    box-shadow: 0 0 40px rgba(255, 107, 0, 0.4);
+}
+
+.modal-card h2 {
+    color: var(--warm-gold);
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+}
+
+.modal-card ul {
+    list-style: none;
+    margin-bottom: 25px;
+}
+
+.modal-card li {
+    margin-bottom: 14px;
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+/* واجهة اللعب HUD */
+#game-hud {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 32px 6px;
+}
+
+.hud-box {
+    background: var(--glass-bg);
+    border: 1.5px solid var(--neon-orange);
+    padding: 10px 24px;
+    border-radius: 14px;
+    font-size: 1.2rem;
+    box-shadow: 0 0 15px rgba(255, 107, 0, 0.3);
+}
+
+.hud-box strong {
+    color: var(--warm-gold);
+    font-family: 'Orbitron', sans-serif;
+    margin-right: 8px;
+    font-size: 1.4rem;
+}
+
+/* المؤقت الدائري */
+.timer-container {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.timer-ring {
+    width: 78px;
+    height: 78px;
+    transform: rotate(-90deg);
+}
+
+.timer-ring-bg {
+    fill: rgba(10, 4, 28, 0.85);
+    stroke: rgba(255, 183, 3, 0.2);
+    stroke-width: 7;
+}
+
+.timer-ring-fill {
+    fill: none;
+    stroke: var(--neon-orange);
+    stroke-width: 7;
+    stroke-dasharray: 239;
+    stroke-dashoffset: 0;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.2s linear, stroke 0.3s;
+}
+
+#timer-text {
+    position: absolute;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: #fff;
+}
+
+/* شاشة السؤال: تلفاز معلّق فوق البوابات */
+.question-screen {
+    position: relative;
+    margin: 0 auto;
+    width: min(880px, 92vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.screen-bezel {
+    width: 100%;
+    padding: 10px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #3d1b10 0%, #150805 48%, #2b120a 100%);
+    border: 2px solid var(--warm-gold);
+    box-shadow:
+        0 0 0 3px #0c0604,
+        0 0 40px rgba(255, 107, 0, 0.5),
+        0 18px 30px rgba(0, 0, 0, 0.6);
+}
+
+.screen-glass {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    padding: 12px 26px 14px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255, 107, 0, 0.34), rgba(26, 10, 5, 0.97) 72%);
+    box-shadow:
+        inset 0 0 35px rgba(255, 107, 0, 0.35),
+        inset 0 0 6px rgba(255, 183, 3, 0.6);
+}
+
+/* خطوط المسح (scanlines) */
+.screen-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 4px);
+}
+
+/* لمعة تمر على الشاشة */
+.screen-glass::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.11), transparent);
+    animation: screenSweep 5s ease-in-out infinite;
+}
+
+@keyframes screenSweep {
+    0% { left: -60%; }
+    55%, 100% { left: 130%; }
+}
+
+.screen-topline {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.screen-led {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff3b2f;
+    box-shadow: 0 0 10px #ff3b2f;
+    animation: ledBlink 1.2s ease-in-out infinite;
+}
+
+@keyframes ledBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+}
+
+.screen-id {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--warm-gold);
+    opacity: 0.8;
+}
+
+.screen-neck {
+    width: 34px;
+    height: 12px;
+    background: linear-gradient(180deg, #3d1b10, #150805);
+    border: 2px solid var(--warm-gold);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 0 14px rgba(255, 107, 0, 0.5);
+}
+
+.category-badge {
+    display: inline-block;
+    background: var(--brick-red);
+    color: var(--warm-gold);
+    padding: 3px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+        border: 1px solid var(--warm-gold);
+}
+
+#question-text {
+    position: relative;
+    z-index: 1;
+    line-height: 1.5;
+    font-size: clamp(1.15rem, 2.6vw, 1.85rem);
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+}
+
+.goal-reminder {
+    position: relative;
+    z-index: 1;
+    margin-top: 8px;
+    font-size: 0.9rem;
+    color: #ffd1a8;
+}
+
+.goal-reminder span {
+    color: var(--neon-orange);
+    font-weight: 900;
+}
+
+/* الشخصية التفاعلية أثناء اللعب */
+.host-stage {
+    position: fixed;
+    bottom: 10px;
+    right: 22px;
+    direction: ltr;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 10px;
+    z-index: 15;
+}
+
+.host-speech {
+    background: var(--glass-bg);
+    border: 2px solid var(--neon-orange);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 38px;
+    max-width: 230px;
+    direction: rtl;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(255, 107, 0, 0.4);
+    transition: all 0.3s ease;
+}
+
+.host-character {
+    width: 120px;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.8));
+    animation: floatIdle 2.8s ease-in-out infinite;
+    transform-origin: bottom center;
+}
+
+/* الشخصية: جسم + ذراع منفصلة للتلويح بـ "باي" */
+.char-rig {
+    position: relative;
+    display: block;
+    aspect-ratio: 567 / 506;
+}
+
+.char-rig img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+.char-arm {
+    z-index: 1;
+    transform-origin: 24.06% 44.6%;
+    animation: byeWave 2.6s ease-in-out infinite;
+}
+
+.char-body {
+    z-index: 2;
+}
+
+@keyframes byeWave {
+    0%, 62%, 100% { transform: rotate(0deg); }
+    8%  { transform: rotate(15deg); }
+    17% { transform: rotate(-17deg); }
+    26% { transform: rotate(15deg); }
+    35% { transform: rotate(-17deg); }
+    44% { transform: rotate(15deg); }
+    53% { transform: rotate(-9deg); }
+}
+
+/* أثناء اللعب: شعار الراعي ينزل أسفل الشاشة */
+body.playing .sponsor-sign {
+    top: auto;
+    bottom: 0;
+    border-radius: 16px 16px 0 0;
+    border-bottom: none;
+}
+
+/* أنيميشن تعابير وحركات الشخصية */
+@keyframes floatIdle {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+/* حركة الفرحة والتصفيق (عند اكتشاف الإجابة الخاطئة بنجاح) */
+.char-celebrate {
+    animation: celebrateBounce 0.45s ease-in-out 3 !important;
+    filter: drop-shadow(0 0 25px var(--warm-gold)) !important;
+}
+
+@keyframes celebrateBounce {
+    0%, 100% { transform: scale(1) translateY(0) rotate(0deg); }
+    25% { transform: scale(1.15, 0.9) translateY(-25px) rotate(-8deg); }
+    50% { transform: scale(0.95, 1.15) translateY(-35px) rotate(8deg); }
+    75% { transform: scale(1.1) translateY(-15px) rotate(-5deg); }
+}
+
+/* حركة مضحكة (عند اختيار إجابة صحيحة أو انتهاء الوقت) */
+.char-funny-fail {
+    animation: funnyWobble 0.5s ease-in-out 2 !important;
+    filter: drop-shadow(0 0 20px var(--brick-red)) !important;
+}
+
+@keyframes funnyWobble {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    20% { transform: rotate(-18deg) scale(0.92); }
+    40% { transform: rotate(18deg) scale(1.05); }
+    60% { transform: rotate(-12deg) scale(0.95); }
+    80% { transform: rotate(12deg) scale(1); }
+}
+
+/* شاشة النهاية */
+.end-card {
+    background: linear-gradient(160deg, #2b120a, #120603);
+    border: 2px solid var(--warm-gold);
+    border-radius: 24px;
+    padding: 35px 45px;
+    text-align: center;
+    width: 90%;
+    max-width: 540px;
+    box-shadow: 0 0 50px rgba(255, 107, 0, 0.45);
+}
+
+.end-title {
+    font-size: 2.3rem;
+    color: var(--warm-gold);
+}
+
+.final-score-circle {
+    width: 130px;
+    height: 130px;
+    margin: 18px auto;
+    border-radius: 50%;
+    border: 4px solid var(--neon-orange);
+    background: rgba(184, 51, 42, 0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 25px rgba(255, 107, 0, 0.5);
+}
+
+.final-score-circle span {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: #fff;
+}
+
+.performance-text {
+    font-size: 1.2rem;
+    color: #ffd1a8;
+    margin-bottom: 10px;
+}
+
+.leaderboard-box {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 183, 3, 0.3);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 18px 0;
+}
+
+.leaderboard-box h3 {
+    color: var(--neon-orange);
+    font-size: 1rem;
+    margin-bottom: 8px;
+}
+
+.leaderboard-box ul {
+    list-style: none;
+    font-size: 0.95rem;
+}
+
+.leaderboard-box li {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+/* ===== شاشة السؤال (سداسية) والأبواب - بالألوان الأصلية ===== */
+.question-screen{width:min(880px,86vw);filter:drop-shadow(0 0 14px rgba(255,107,0,.6))}
+.screen-bezel{padding:3px;border:none;border-radius:0;background:linear-gradient(90deg,#ffb703,#ff6b00,#b8332a);clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%);box-shadow:none}
+.screen-glass{border-radius:0;clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%);padding:14px 8% 16px;background:radial-gradient(ellipse at 50% 0,rgba(184,51,42,.5),rgba(26,10,5,.97) 75%);box-shadow:none}
+.screen-neck,.screen-led{display:none}
+.screen-id{font-size:1.5rem;color:#ffb703;opacity:1;text-shadow:0 0 12px #ff6b00}
+
+/* الشخصية ثلاثية الأبعاد: العناصر القديمة صارت مجرد حاويات تحدد مكان/حجم الـ canvas */
+.floating-char, .host-character { animation: none !important; filter: none !important; visibility: hidden; }
+#char-canvas { position: fixed; z-index: 40; pointer-events: none; display: none; }
+.host-character { width: 175px; }
+
+/* الاسم إجباري */
+.name-error { color: #ff7b7b; font-weight: 700; margin: -14px 0 16px; font-size: 0.95rem; text-align: center; }
+.player-input-box input.invalid { border-color: #ff4d4d; box-shadow: 0 0 15px rgba(255, 77, 77, 0.6); animation: nameShake 0.35s; }
+@keyframes nameShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* ===== النسخة المطورة ===== */
+.start-layout{width:94%;max-width:1350px}
+.floating-char{width:min(46vw,660px);height:min(72vh,720px);aspect-ratio:auto}
+.game-title{font-size:clamp(2.8rem,6vw,5.4rem);direction:ltr}
+.speech-bubble-start{display:inline-block;animation:pop .6s 1s both}
+.top-bar{padding:8px 28px 4px}
+.question-screen{width:min(1180px,95vw);filter:drop-shadow(0 14px 30px rgba(255,107,0,.45))}
+.screen-bezel{position:relative;overflow:hidden;clip-path:none;border-radius:28px;padding:5px;background:#7a4a08}
+.screen-bezel::before{content:'';position:absolute;left:50%;top:50%;width:1600px;height:1600px;margin:-800px;background:conic-gradient(#8a5a0a,#fff1b8,#ffb703,#8a5a0a,#8a5a0a,#fff1b8,#ff6b00,#8a5a0a);animation:spin 6s linear infinite}
+.screen-glass{clip-path:none;border-radius:23px;padding:10px 4% 12px;background:radial-gradient(ellipse at 50% 0,#6b2412,#1a0804 70%,#0e0402);box-shadow:inset 0 0 0 2px rgba(255,210,100,.45),inset 0 0 0 7px #170703,inset 0 0 0 8px rgba(255,183,3,.4)}
+.screen-topline{margin-bottom:2px}
+.category-badge{margin:0 auto;font-size:.95rem;background:linear-gradient(180deg,#ffd666,#e08a00);color:#2a0d04;padding:3px 22px}
+#question-text{font-size:clamp(1.3rem,min(2.8vw,4.6vh),2.4rem);line-height:1.45;font-weight:900}
+.goal-reminder{margin-top:2px}
+.screen-glass.enter{animation:pop .5s ease-out}
+.host-stage{right:8px;bottom:0;flex-direction:column;align-items:center;gap:0;width:clamp(320px,33vw,560px)}
+.host-character{width:100%;height:min(46vh,calc(clamp(320px,33vw,560px)*.74));aspect-ratio:auto}
+.host-speech{margin:0;max-width:92%;font-size:1.05rem}
+.host-speech.enter{animation:pop .4s ease-out}
+body.playing .sponsor-sign{left:14px;transform:none}
+body.shake{animation:nameShake .18s 3}
+.timer-container.urgent{animation:pop .5s infinite alternate}
+#mute{position:fixed;top:14px;left:12px;z-index:60;width:40px;height:40px;border-radius:50%;border:2px solid #ffb703;background:#1a0d08;cursor:pointer;font-size:18px}
+#game-hud .top-bar{padding-left:70px}
+#fx{position:fixed;inset:0;z-index:45;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@media (max-aspect-ratio:115/100){
+ .host-stage{left:0;right:0;margin:auto;width:min(96vw,440px)}
+ .host-character{height:21vh}
+ .host-speech{font-size:.85rem;padding:4px 12px}
+ body.playing .sponsor-sign{display:none}
+}
+@media (max-width:760px){
+ #start-screen{overflow-y:auto;align-items:flex-start}
+ .start-layout{flex-direction:column-reverse;gap:10px;padding:70px 0 20px;text-align:center}
+ .floating-char{width:92vw;height:38vh}
+ .menu-buttons{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){.screen-bezel::before{animation:none}}
+
+/* ===== اسم SE Zone تحت الشخصية ===== */
+.brand-tag{display:inline-block;direction:ltr;margin-top:6px;padding:3px 18px;font:900 1rem 'Orbitron',sans-serif;letter-spacing:2px;color:#fff;border:1.5px solid var(--warm-gold);border-radius:20px;background:var(--glass-bg);box-shadow:0 0 14px rgba(255,107,0,.4)}
+.brand-tag span{font-family:inherit;color:var(--neon-orange)}
+
+/* ===== الحكم فوق الطاولة + فقاعة الكلام ===== */
+.host-character{height:min(56vh,clamp(320px,33vw,560px))}
+.host-speech{position:relative;max-width:80%;min-height:46px;padding:9px 24px;margin-bottom:6px;font-size:1.02rem;border:3px solid transparent;border-radius:50%/50%;border-radius:30px;background:radial-gradient(ellipse at 50% 0,#6b2412,#1a0804 85%) padding-box,linear-gradient(135deg,#fff1b8,#ffb703,#ff6b00) border-box;box-shadow:0 0 18px rgba(255,107,0,.45);transition:opacity .35s,transform .35s;transform-origin:50% 130%}
+.host-speech::after{content:'';position:absolute;top:calc(100% - 6px);left:50%;width:18px;height:18px;margin-left:-9px;background:#1a0804;border-right:3px solid #ffb703;border-bottom:3px solid #ffb703;transform:skew(12deg,12deg) rotate(45deg)}
+.host-speech.quiet{opacity:0;transform:scale(.7)}
+@media (max-aspect-ratio:115/100){.host-character{height:24vh}.host-speech{min-height:34px;padding:4px 16px}}
+
+/* ===== التوافق مع الهواتف وأنظمة التشغيل ===== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { width: 100%; height: 100%; height: 100dvh; overscroll-behavior: none; }
+body { -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+/* iOS: يضمن وصول اللمس على البوابات */
+#canvas-container canvas { cursor: pointer; }
+.player-input-box input { -webkit-user-select: text; user-select: text; font-size: max(16px, 1.1rem); }
+.sponsor-sign { -webkit-backdrop-filter: blur(6px); }
+.hud-box { white-space: nowrap; }
+/* المحتوى الطويل يُمرَّر بدل أن ينقطع */
+.modal, #end-screen { overflow-y: auto; padding: 16px; align-items: flex-start; }
+.modal-card, .end-card { margin: auto; }
+/* النوتش وحواف الشاشة */
+.top-bar { padding-top: calc(8px + env(safe-area-inset-top)); }
+#mute { top: calc(14px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); }
+.host-stage { bottom: env(safe-area-inset-bottom); }
+
+/* هاتف عمودي */
+@media (max-width: 600px) {
+    #game-hud .top-bar { padding-left: 60px; padding-right: 8px; gap: 6px; }
+    .hud-box { font-size: .85rem; padding: 5px 9px; }
+    .hud-box strong { font-size: 1rem; margin-right: 3px; }
+    .timer-container, .timer-ring { width: 56px; height: 56px; }
+    #timer-text { font-size: 1.3rem; }
+    .question-screen { width: 96vw; }
+    #question-text { font-size: 1.1rem; }
+    .goal-reminder, .category-badge { font-size: .78rem; }
+    .screen-id { display: none; }
+    .modal-card, .end-card { padding: 22px 18px; }
+}
+/* هاتف عمودي قصير */
+@media (max-width: 600px) and (max-height: 700px) {
+    .host-stage .host-character { height: 17vh; }
+    .host-speech { font-size: .75rem; min-height: 26px; padding: 2px 12px; }
+    .goal-reminder { display: none; }
+    #question-text { font-size: 1rem; }
+    .screen-glass { padding-top: 6px; padding-bottom: 8px; }
+    .start-layout { padding-top: 56px; }
+    .floating-char { height: 27vh; }
+    .subtitle { font-size: 1rem; margin: 4px 0 10px; }
+    .player-input-box input { padding: 10px 14px; margin-bottom: 12px; }
+    .btn-neon-primary, .btn-neon-secondary { padding: 10px 18px; font-size: .95rem; }
+    .sponsor-sign { display: none; }
+}
+/* الهاتف بالوضع الأفقي */
+@media (orientation: landscape) and (max-height: 520px) {
+    .sponsor-sign, body.playing .sponsor-sign { display: none; }
+    #start-screen { overflow-y: auto; }
+    .start-layout { flex-direction: row; gap: 16px; width: 94%; padding: 8px 0; margin: auto; text-align: center; }
+    .floating-char { width: 36vw; height: 72vh; }
+    .game-title { font-size: 2.3rem; }
+    .subtitle { font-size: .95rem; margin: 4px 0 10px; }
+    .player-input-box input { padding: 8px 14px; margin-bottom: 10px; }
+    .menu-buttons { justify-content: center; gap: 10px; }
+    .btn-neon-primary, .btn-neon-secondary { padding: 8px 18px; font-size: .95rem; }
+    #game-hud .top-bar { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 2px; }
+    .hud-box { font-size: .85rem; padding: 3px 12px; }
+    .hud-box strong { font-size: 1rem; }
+    .timer-container, .timer-ring { width: 44px; height: 44px; }
+    #timer-text { font-size: 1.1rem; }
+    .question-screen { width: 92vw; }
+    .screen-glass { padding: 4px 4% 6px; }
+    #question-text { font-size: 1rem; line-height: 1.35; }
+    .category-badge { font-size: .7rem; padding: 1px 12px; }
+    .goal-reminder, .screen-id { display: none; }
+    .host-stage { width: 27vw; right: env(safe-area-inset-right); }
+    .host-stage .host-character { height: 38vh; }
+    .host-speech { font-size: .75rem; min-height: 26px; padding: 2px 10px; }
+    #mute { width: 34px; height: 34px; font-size: 15px; }
+}
+/* الأجهزة اللوحية بالوضع العمودي */
+@media (orientation: portrait) and (min-width: 601px) {
+    .start-layout { flex-direction: column-reverse; gap: 14px; text-align: center; }
+    .start-content { flex: none; }
+    .floating-char { width: 80vw; height: 42vh; }
+    .menu-buttons { justify-content: center; }
+}
